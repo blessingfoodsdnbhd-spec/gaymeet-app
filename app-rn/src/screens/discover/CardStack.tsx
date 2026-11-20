@@ -1,5 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useCallback, useEffect } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -27,7 +27,13 @@ export interface CardStackHandle {
 }
 
 const SWIPE_THRESHOLD = 100;
-const FLY_DISTANCE = 600;
+// How far past the edge a dismissed card travels. This used to be a flat 600,
+// which is narrower than a folding iPhone's unfolded window — the card would
+// stop short, still on screen, and then vanish when the timing callback fired.
+// Derived from the live window width instead, with 600 as the floor so narrow
+// phones animate exactly as before.
+const FLY_OVERSHOOT = 1.25;
+const MIN_FLY_DISTANCE = 600;
 const FLY_DURATION = 250;
 // How long the new top card takes to settle in from the slot-1 peek pose
 // (scale 0.96 → 1.0). Snappier than the fly-off so the deck feels responsive.
@@ -38,6 +44,8 @@ const CardStackBase = forwardRef<CardStackHandle, Props>(function CardStack(
   ref,
 ) {
   const top = cards[0];
+  const { width: windowW } = useWindowDimensions();
+  const flyDistance = Math.max(MIN_FLY_DISTANCE, windowW * FLY_OVERSHOOT);
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
   // Entrance progress for the TOP card only: 0 = sitting exactly where the
@@ -123,14 +131,14 @@ const CardStackBase = forwardRef<CardStackHandle, Props>(function CardStack(
         easing: Easing.bezier(0.2, 0.7, 0.2, 1),
       });
       tx.value = withTiming(
-        sign * FLY_DISTANCE,
+        sign * flyDistance,
         { duration: FLY_DURATION, easing: Easing.bezier(0.2, 0.7, 0.2, 1) },
         (finished) => {
           if (finished) runOnJS(finalize)(liked);
         },
       );
     },
-    [tx, ty, finalize],
+    [tx, ty, finalize, flyDistance],
   );
 
   const pan = Gesture.Pan()

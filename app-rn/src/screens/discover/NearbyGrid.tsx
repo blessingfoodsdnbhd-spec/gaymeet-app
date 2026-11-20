@@ -65,7 +65,19 @@ export function NearbyGrid({ users, onOpen, cityLabel, countLabel }: Props) {
   // 2 columns with the right third blank (HHHHHH). Flooring leaves at most a few
   // px of slack on the right (invisible at the screen edge) but guarantees the
   // full column count packs into one row.
-  const tileW = Math.floor((width - horizontalPad * 2 - gap * (cols - 1)) / cols);
+  // `cols` is the user's density preference expressed against a baseline phone
+  // width. On a window wider than that — a folding iPhone unfolded, or its
+  // cover display — honouring 2/3/4 literally would just inflate every tile and
+  // show fewer people on a bigger screen. Scale the column count with the
+  // window instead, so tile size stays roughly constant and the extra width
+  // buys more faces. Never scales below the user's choice, so every existing
+  // phone renders exactly as it did.
+  const BASELINE_WIDTH = 393; // iPhone 16/17 portrait, in points
+  const widthScale = Math.max(1, width / BASELINE_WIDTH);
+  const effectiveCols = Math.round(cols * widthScale);
+  const tileW = Math.floor(
+    (width - horizontalPad * 2 - gap * (effectiveCols - 1)) / effectiveCols,
+  );
   const tileH = tileW; // square
 
   return (
@@ -109,7 +121,7 @@ export function NearbyGrid({ users, onOpen, cityLabel, countLabel }: Props) {
             style={[styles.colChip, { borderColor: theme.colors.line, backgroundColor: theme.colors.surface }]}
           >
             <LayoutGrid size={14} color={theme.colors.primary} strokeWidth={2} />
-            <Text style={{ fontSize: 12, fontWeight: '700', color: theme.colors.text2 }}>{cols}</Text>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: theme.colors.text2 }}>{effectiveCols}</Text>
           </Pressable>
         </View>
       </View>
