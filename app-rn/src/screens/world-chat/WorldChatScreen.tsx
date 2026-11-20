@@ -71,6 +71,7 @@ import { OnlineAvatarStrip } from './OnlineAvatarStrip';
 import { NameWithBadge } from '../../components/NameWithBadge';
 import { tierColor, tierEmoji } from '../../utils/plazaIdentity';
 import type { RootStackParamList } from '../../navigation/types';
+import { useBubbleMaxWidth } from '../../utils/responsive';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 const BODY_MAX = 500;
@@ -1285,6 +1286,7 @@ function Row({
   onRequestTranslation: (m: WorldChatMessage) => void;
   onToggleTranslation: () => void;
 }) {
+  const bubbleMax = useBubbleMaxWidth(0.92);
   const theme = useTheme();
   const { t } = useTranslation();
   const isTextMsg = (!msg.type || msg.type === 'text') && !!msg.body?.trim();
@@ -1353,7 +1355,7 @@ function Row({
           <Pressable
             onPress={onReplyJump}
             style={{
-              maxWidth: '92%',
+              maxWidth: bubbleMax,
               marginBottom: 4,
               backgroundColor: theme.colors.surface2,
               borderRadius: 10,
@@ -1381,7 +1383,7 @@ function Row({
             onPress={onOpenPhoto}
             onLongPress={onLongPress}
             delayLongPress={300}
-            style={{ borderRadius: 14, overflow: 'hidden', maxWidth: '92%' }}
+            style={{ borderRadius: 14, overflow: 'hidden', maxWidth: bubbleMax }}
           >
             <ExpoImage
               source={{ uri: msg.photoUrl! }}
@@ -1415,7 +1417,7 @@ function Row({
               flexDirection: 'row',
               alignItems: 'center',
               gap: 10,
-              maxWidth: '92%',
+              maxWidth: bubbleMax,
               backgroundColor: mine ? theme.colors.primary : theme.colors.surface2,
               borderRadius: 20,
               paddingHorizontal: 14,
@@ -1453,7 +1455,7 @@ function Row({
             <Pressable onLongPress={onLongPress} delayLongPress={300}>
             <View
               style={{
-                maxWidth: '92%',
+                maxWidth: bubbleMax,
                 backgroundColor: mine ? theme.colors.primary : theme.colors.surface,
                 borderWidth: mine ? 0 : 1,
                 borderColor: theme.colors.line,
@@ -1494,6 +1496,7 @@ function TranslationBlock({
   collapsed: boolean;
   onToggle: () => void;
 }) {
+  const bubbleMax = useBubbleMaxWidth(0.92);
   const theme = useTheme();
   const { t } = useTranslation();
   if (!entry || entry.status === 'same' || entry.status === 'error') return null;
@@ -1523,7 +1526,7 @@ function TranslationBlock({
       hitSlop={4}
       style={{
         marginTop: 4,
-        maxWidth: '92%',
+        maxWidth: bubbleMax,
         borderLeftWidth: 2,
         borderLeftColor: theme.colors.secondary,
         paddingLeft: 8,

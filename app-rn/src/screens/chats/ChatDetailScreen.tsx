@@ -79,6 +79,7 @@ import { downloadAndCache, deleteCachedImage } from '../../utils/imageCache';
 import type { RootStackParamList } from '../../navigation/types';
 import { hhmm } from '../../utils/time';
 import { DateDivider } from '../../components/chat/DateDivider';
+import { useBubbleMaxWidth } from '../../utils/responsive';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Rt = RouteProp<RootStackParamList, 'ChatDetail'>;
@@ -147,6 +148,8 @@ function replyPreviewText(m: Message): string {
 }
 
 export function ChatDetailScreen() {
+  const replyMax = useBubbleMaxWidth(0.78);
+  const bubbleMax = useBubbleMaxWidth(0.8);
   const theme = useTheme();
   const { width: winWidth } = useWindowDimensions();
   // Absolute-px cap for the text bubble's width. The shared <Bubble> caps at
@@ -1238,7 +1241,7 @@ export function ChatDetailScreen() {
                     <Pressable
                       onPress={() => msg.replyTo?.id && jumpToMessage(msg.replyTo.id)}
                       style={{
-                        maxWidth: '78%',
+                        maxWidth: replyMax,
                         marginBottom: 3,
                         alignSelf: mine ? 'flex-end' : 'flex-start',
                         backgroundColor: theme.colors.surface2,
@@ -1307,7 +1310,7 @@ export function ChatDetailScreen() {
                         alignItems: 'center',
                         gap: 5,
                         marginTop: 4,
-                        maxWidth: '80%',
+                        maxWidth: bubbleMax,
                         backgroundColor: theme.colors.warning + '22',
                         borderRadius: 10,
                         paddingHorizontal: 9,
@@ -1328,7 +1331,7 @@ export function ChatDetailScreen() {
                         justifyContent: mine ? 'flex-end' : 'flex-start',
                         gap: 4,
                         marginTop: 3,
-                        maxWidth: '80%',
+                        maxWidth: bubbleMax,
                       }}
                     >
                       {Object.entries<string[]>(msg.reactions).map(([emoji, ids]) => {

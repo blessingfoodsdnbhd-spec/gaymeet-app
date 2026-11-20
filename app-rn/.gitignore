@@ -17,3 +17,7 @@ android/app/build/
 # TestFlight uploads. SECRET: never commit. Lives at app-rn/asc-api-key.p8.
 asc-api-key.p8
 *.p8
+
+# Expo prebuild output — regenerated, never committed
+/ios/
+/android/
