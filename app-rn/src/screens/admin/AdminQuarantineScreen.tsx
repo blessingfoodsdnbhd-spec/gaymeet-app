@@ -87,7 +87,7 @@ export function AdminQuarantineScreen() {
   const quarantines = quarQ.data?.quarantines ?? [];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: theme.colors.line }]}>
         <Pressable onPress={() => nav.goBack()} hitSlop={8}>
           <ChevronLeft size={theme.iconSize.l} color={theme.colors.text} />
@@ -102,9 +102,9 @@ export function AdminQuarantineScreen() {
       ) : quarantines.length === 0 ? (
         <FlatList
           data={[]}
-          renderItem={null}
+          renderItem={() => null}
           refreshControl={
-            <RefreshControl refreshing={quarQ.isFetching} onRefresh={() => quarQ.refetch()} tintColor={theme.colors.primary} />
+            <RefreshControl refreshing={quarQ.isFetching} onRefresh={() => { quarQ.refetch(); }} tintColor={theme.colors.primary} />
           }
           contentContainerStyle={{ flexGrow: 1 }}
           ListEmptyComponent={<EmptyState emoji="🛡️" title={t('adminQuarantine.empty')} />}
@@ -115,7 +115,7 @@ export function AdminQuarantineScreen() {
           keyExtractor={(q) => q.ip}
           contentContainerStyle={{ padding: 16, gap: 12 }}
           refreshControl={
-            <RefreshControl refreshing={quarQ.isFetching} onRefresh={() => quarQ.refetch()} tintColor={theme.colors.primary} />
+            <RefreshControl refreshing={quarQ.isFetching} onRefresh={() => { quarQ.refetch(); }} tintColor={theme.colors.primary} />
           }
           renderItem={({ item }) => {
             const pending = banMut.isPending || approveMut.isPending;

@@ -108,7 +108,7 @@ export function EventUpdatesScreen() {
     ]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: theme.colors.line }]}>
         <Pressable onPress={() => nav.goBack()} hitSlop={8}>
           <ChevronLeft size={26} color={theme.colors.text} />
@@ -161,7 +161,7 @@ export function EventUpdatesScreen() {
                   <Button label={t('votes.updates.post')} onPress={onPost} disabled={!draft.trim()} loading={posting} />
                 </View>
               </View>
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => (
             <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.line }]}>

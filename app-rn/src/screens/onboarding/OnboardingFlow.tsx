@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, useWindowDimensions, StyleSheet, type ScrollViewInstance} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -29,7 +29,7 @@ export function OnboardingFlow() {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const complete = useOnboarding((s) => s.complete);
-  const scrollRef = React.useRef<ScrollView>(null);
+  const scrollRef = React.useRef<ScrollViewInstance>(null);
   const [page, setPage] = React.useState(0);
   const last = SLIDES.length - 1;
 

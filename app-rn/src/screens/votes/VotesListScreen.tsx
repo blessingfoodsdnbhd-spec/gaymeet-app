@@ -60,7 +60,7 @@ export function VotesListScreen() {
   const events = q.data?.events ?? [];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: theme.colors.line }]}>
         <Pressable onPress={() => nav.goBack()} hitSlop={8}>
           <ChevronLeft size={26} color={theme.colors.text} />
@@ -109,7 +109,7 @@ export function VotesListScreen() {
           contentContainerStyle={{ paddingTop: 8, paddingBottom: 28, gap: 8 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={theme.colors.primary} />
+            <RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} tintColor={theme.colors.primary} />
           }
           renderItem={({ item }) => (
             <VoteEventCard event={item} onPress={() => nav.navigate('VoteDetail', { eventId: item.id })} />

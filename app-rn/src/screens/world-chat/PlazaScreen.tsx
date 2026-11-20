@@ -111,7 +111,7 @@ export function PlazaScreen() {
   ];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       {/* Page title — matches every other tab header (h1, left-aligned). */}
       <TopBar title={t('tabs.worldChat')} />
 

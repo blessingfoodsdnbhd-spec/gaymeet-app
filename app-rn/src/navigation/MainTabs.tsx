@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Text, View, Alert, Platform, Pressable } from 'react-native';
+import { Text, View, Alert, Platform, Pressable, type HostInstance} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -53,7 +53,7 @@ function TabBarButton({
   return (
     <Pressable
       {...rest}
-      ref={ref as React.Ref<View>}
+      ref={ref as React.Ref<HostInstance>}
       style={({ pressed }) => [style, pressed && { opacity: 0.7 }]}
     >
       {children}

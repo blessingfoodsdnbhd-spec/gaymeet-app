@@ -101,7 +101,7 @@ export function SafetyMenuSheet() {
       <Pressable style={styles.backdrop} onPress={close}>
         {/* Stop-prop so taps inside the sheet don't bubble + close it */}
         <Pressable onPress={() => {}}>
-          <SafeAreaView edges={['bottom']} style={{ backgroundColor: theme.colors.surface }}>
+          <SafeAreaView edges={['bottom', 'left', 'right']} style={{ backgroundColor: theme.colors.surface }}>
             <View style={styles.sheet}>
               <Text style={[styles.title, { color: theme.colors.muted }]} numberOfLines={1}>
                 {options.userName}

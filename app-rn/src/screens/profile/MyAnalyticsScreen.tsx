@@ -29,7 +29,7 @@ export function MyAnalyticsScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
       {Header}
       {q.isLoading || !a ? (
         <View style={styles.center}><ActivityIndicator color={c.primary} /></View>

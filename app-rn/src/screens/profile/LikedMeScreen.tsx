@@ -48,7 +48,7 @@ export function LikedMeScreen() {
   const nav = useNavigation<Nav>();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: theme.colors.line }]}>
         <Pressable onPress={() => nav.goBack()} hitSlop={8}>
           <ChevronLeft size={26} color={theme.colors.text} />
@@ -123,7 +123,7 @@ export function LikedMeBody() {
               <SortChipRow options={sortOptions} active={sortKey} onChange={(k) => setSort('likes', k as any)} />
             ) : (likesQ.data?.count ?? 0) > 0 ? (
               <UpgradeBanner count={likesQ.data?.count ?? 0} onPress={() => nav.navigate('Premium')} />
-            ) : null
+            ) : undefined
           }
           ItemSeparatorComponent={() => (
             <View
@@ -229,7 +229,7 @@ function LikerRow({ user, onPress }: { user: LikerUser; onPress: () => void }) {
           <View
             pointerEvents="none"
             style={[
-              StyleSheet.absoluteFillObject,
+              StyleSheet.absoluteFill,
               {
                 borderRadius: 24,
                 overflow: 'hidden',

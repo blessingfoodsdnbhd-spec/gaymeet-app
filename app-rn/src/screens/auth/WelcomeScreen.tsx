@@ -105,9 +105,10 @@ export function WelcomeScreen() {
         const padded = mid + '='.repeat((4 - (mid.length % 4)) % 4);
         const b64 = padded.replace(/-/g, '+').replace(/_/g, '/');
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const decoded = (globalThis as any).atob
-          ? (globalThis as any).atob(b64)
-          : Buffer.from(b64, 'base64').toString('binary');
+        // Hermes ships atob (RN 0.74+); the old Buffer fallback referenced a
+        // Node global that RN does not provide, so it could only ever have
+        // thrown if it were reached.
+        const decoded: string = (globalThis as any).atob(b64);
         const payload = JSON.parse(decoded);
         const audShort = String(payload.aud ?? '').match(/-(\w{8})/)?.[1] ?? 'unknown';
         diag.push(`aud=${audShort} iss=${payload.iss ?? '?'} exp=${payload.exp ?? '?'}`);

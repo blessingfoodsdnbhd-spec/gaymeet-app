@@ -959,7 +959,7 @@ export function ChatDetailScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: theme.colors.bg }}
-      edges={['top', 'bottom']}
+      edges={['top', 'bottom', 'left', 'right']}
     >
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.colors.line, backgroundColor: theme.colors.bg }]}>
@@ -1388,7 +1388,7 @@ export function ChatDetailScreen() {
             // Inverted list: ListHeaderComponent renders at the VISUAL BOTTOM,
             // which is where the typing indicator belongs (below newest msg).
             ListHeaderComponent={
-              otherTyping ? <TypingDots /> : null
+              otherTyping ? <TypingDots /> : undefined
             }
           />
         )}

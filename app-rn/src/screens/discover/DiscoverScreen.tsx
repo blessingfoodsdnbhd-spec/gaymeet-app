@@ -337,7 +337,7 @@ export function DiscoverScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <SearchingOverlay open={searching} />
       {foundToast && (
         <View style={styles.foundToast} pointerEvents="none">

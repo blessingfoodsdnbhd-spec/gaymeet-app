@@ -130,7 +130,7 @@ export function SwipeToReply({
 
 const styles = StyleSheet.create({
   iconWrap: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: 'center',
   },
   iconLeft: { alignItems: 'flex-start', paddingLeft: 6 },

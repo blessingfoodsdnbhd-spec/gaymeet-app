@@ -8,8 +8,7 @@ import {
   StyleSheet,
   Alert,
   Linking,
-  useWindowDimensions,
-} from 'react-native';
+  useWindowDimensions, type HostInstance} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image as ExpoImage } from 'expo-image';
 import { ChevronLeft, Heart, ExternalLink, Flag, Users, Pencil, Megaphone, ChevronRight, Trash2, Share2 } from 'lucide-react-native';
@@ -61,7 +60,7 @@ export function VoteDetailScreen() {
   const [page, setPage] = React.useState(0);
   const [busyVote, setBusyVote] = React.useState<string | null>(null);
   const [entryViewerIndex, setEntryViewerIndex] = React.useState<number | null>(null);
-  const shareCardRef = React.useRef<View>(null);
+  const shareCardRef = React.useRef<HostInstance>(null);
 
   const q = useQuery({
     queryKey: ['votes', 'detail', eventId],
@@ -209,7 +208,7 @@ export function VoteDetailScreen() {
     .filter((x) => x.entry);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: theme.colors.line }]}>
         <Pressable onPress={() => nav.goBack()} hitSlop={8}>
           <ChevronLeft size={26} color={theme.colors.text} />

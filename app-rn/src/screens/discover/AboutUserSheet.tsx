@@ -21,7 +21,7 @@ import type { NavigationProp } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Sheet } from '../../components/Sheet';
 import { navigateAfterSheetClose } from '../../utils/keyboardSheet';
 import { deferOpen } from '../../utils/deferOpen';
@@ -349,7 +349,7 @@ export function AboutUserSheet({ open, user, onClose, onLike }: Props) {
         </>
       }
     >
-      {(dragArea: PanGesture) => user ? (
+      {(dragArea: ReturnType<typeof Gesture.Pan>) => user ? (
         <View style={{ flex: 1 }}>
         <ScrollView
           showsVerticalScrollIndicator={false}

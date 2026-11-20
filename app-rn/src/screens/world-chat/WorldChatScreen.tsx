@@ -11,7 +11,6 @@ import {
   Alert,
   Modal,
   Animated,
-  InteractionManager,
 } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Image as ExpoImage } from 'expo-image';
@@ -925,7 +924,9 @@ export function WorldChatScreen({
       // Android-15 edge-to-edge fly-up trigger class, so we mirror deferOpen()
       // (runAfterInteractions + rAF) here too. Belt and suspenders.
       await new Promise<void>((resolve) =>
-        InteractionManager.runAfterInteractions(() => requestAnimationFrame(() => resolve())),
+        // RN 0.88 removed InteractionManager; double rAF is the equivalent
+        // (see deferOpen.ts, which this deliberately mirrors).
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
       );
       const reply = `💬 ${t('worldChat.reply.label')}`;
       if (m.userId === myId) {
@@ -1083,7 +1084,7 @@ export function WorldChatScreen({
             ListFooterComponent={
               loadingOlder && hasMore ? (
                 <ActivityIndicator color={theme.colors.muted} style={{ marginVertical: 12 }} />
-              ) : null
+              ) : undefined
             }
             ListEmptyComponent={
               <View style={[styles.centerFill, { paddingTop: 80 }]}>

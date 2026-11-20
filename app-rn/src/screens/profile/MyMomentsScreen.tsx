@@ -75,7 +75,7 @@ export function MyMomentsScreen() {
   });
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: theme.colors.line }]}>
         <Pressable onPress={() => nav.goBack()} hitSlop={8}>
           <ChevronLeft size={26} color={theme.colors.text} />
@@ -108,7 +108,7 @@ export function MyMomentsScreen() {
             />
           )}
           refreshing={feedQ.isFetching && !feedQ.isLoading}
-          onRefresh={() => feedQ.refetch()}
+          onRefresh={() => { feedQ.refetch(); }}
           ListEmptyComponent={
             <View style={styles.centerFill}>
               <Text style={{ color: theme.colors.muted }}>{t('moments.empty')}</Text>

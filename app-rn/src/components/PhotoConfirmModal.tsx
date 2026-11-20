@@ -44,7 +44,7 @@ export function PhotoConfirmModal({
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel} statusBarTranslucent>
       <View style={styles.backdrop}>
-        <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
+        <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom', 'left', 'right']}>
           <View style={styles.header}>
             <Pressable onPress={onCancel} hitSlop={10}>
               <X size={26} color="#FFFFFF" />

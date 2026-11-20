@@ -226,7 +226,7 @@ async function purchaseIOS(sku: string, RNIap: any): Promise<PremiumResult | nul
       RNIap.requestPurchase({
         type: 'subs',
         request: {
-          ios: {
+          apple: {
             sku,
             // Keep the transaction open until the backend has verified the
             // receipt; we finish it ourselves below.
@@ -240,11 +240,12 @@ async function purchaseIOS(sku: string, RNIap: any): Promise<PremiumResult | nul
   }
   if (!purchase) return null;
 
-  // v15 iOS (StoreKit 2) drops the per-purchase `transactionReceipt` field;
-  // `getReceiptIOS()` still returns the base64 app receipt the backend verifies.
+  // iOS (StoreKit 2) has no per-purchase `transactionReceipt` field;
+  // `getReceiptDataIOS()` returns the base64 app receipt the backend verifies.
+  // (v14's `getReceiptIOS` was removed in v17 — same payload, new name.)
   let receipt: string | undefined = purchase.transactionReceipt;
-  if (!receipt && RNIap.getReceiptIOS) {
-    receipt = await RNIap.getReceiptIOS();
+  if (!receipt && RNIap.getReceiptDataIOS) {
+    receipt = await RNIap.getReceiptDataIOS();
   }
   if (!receipt) {
     throw new Error(tx('iapError.receiptMissing'));
@@ -302,7 +303,7 @@ async function purchaseAndroid(
       RNIap.requestPurchase({
         type: 'subs',
         request: {
-          android: {
+          google: {
             skus: [subscriptionId],
             subscriptionOffers: [
               { sku: subscriptionId, offerToken: matchingOffer.offerToken },
@@ -456,7 +457,7 @@ async function restoreIOS(RNIap: any): Promise<PremiumResult | null> {
   for (const p of eligible) {
     const receipt: string | undefined =
       p?.transactionReceipt ??
-      (RNIap.getReceiptIOS ? await RNIap.getReceiptIOS() : undefined);
+      (RNIap.getReceiptDataIOS ? await RNIap.getReceiptDataIOS() : undefined);
     if (!receipt) {
       lastErr = new Error('no receipt on purchase');
       continue;

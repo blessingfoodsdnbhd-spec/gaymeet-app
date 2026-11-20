@@ -192,7 +192,7 @@ export function EditRoomScreen() {
   const members = membersQ.data ?? [];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: theme.colors.line }]}>
         <Pressable onPress={() => nav.goBack()} hitSlop={8} style={styles.iconBtn}>
           <ChevronLeft size={26} color={theme.colors.text} />
@@ -242,9 +242,9 @@ export function EditRoomScreen() {
                   <Pressable key={c.hex} disabled={!unlocked} onPress={() => onPickColor(c.hex)} style={{ alignItems: 'center', width: 48 }}>
                     <View style={[styles.swatch, { borderColor: selected ? theme.colors.primary : theme.colors.line, borderWidth: selected ? 3 : 1, opacity: unlocked ? 1 : 0.35 }]}>
                       {grad ? (
-                        <LinearGradient colors={grad as [string, string, ...string[]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFillObject} />
+                        <LinearGradient colors={grad as [string, string, ...string[]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
                       ) : (
-                        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: c.hex }]} />
+                        <View style={[StyleSheet.absoluteFill, { backgroundColor: c.hex }]} />
                       )}
                       {selected && unlocked && <View style={styles.swatchCenter}><Check size={18} color="#000000" strokeWidth={3} /></View>}
                       {!unlocked && <View style={styles.swatchCenter}><Lock size={14} color="#000000" /></View>}
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   saveBtn: { height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   swatch: { width: 48, height: 48, borderRadius: 999, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  swatchCenter: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  swatchCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   memberRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   kickBtn: { borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 },
   statusBtn: { height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

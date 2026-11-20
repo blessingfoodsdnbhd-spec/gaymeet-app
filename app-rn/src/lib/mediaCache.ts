@@ -1,7 +1,7 @@
 // Media cache management (Phase 10, CACHE1). A 7-day LRU over a dedicated cache
 // dir plus controls to clear the expo-image disk cache (where remote chat/profile
 // images live). All best-effort; never throws.
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Image as ExpoImage } from 'expo-image';
 
 export const MEDIA_TTL_DAYS_DEFAULT = 7;
@@ -25,7 +25,7 @@ export async function getMediaCacheSize(): Promise<number> {
     const names = await FileSystem.readDirectoryAsync(MEDIA_DIR);
     let total = 0;
     for (const name of names) {
-      const fi = await FileSystem.getInfoAsync(MEDIA_DIR + name, { size: true });
+      const fi = await FileSystem.getInfoAsync(MEDIA_DIR + name);
       if (fi.exists && typeof fi.size === 'number') total += fi.size;
     }
     return total;

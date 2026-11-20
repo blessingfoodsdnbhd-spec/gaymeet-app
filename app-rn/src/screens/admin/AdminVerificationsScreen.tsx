@@ -60,7 +60,7 @@ export function AdminVerificationsScreen() {
   const c = theme.colors;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: c.line }]}>
         <Pressable onPress={() => nav.goBack()} hitSlop={8}>
           <ChevronLeft size={theme.iconSize.l} color={c.text} />

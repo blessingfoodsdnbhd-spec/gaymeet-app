@@ -78,7 +78,7 @@ export function PremiumGiftScreen() {
   // upgrade prompt (never the "1 / 1 次" quota) for the frame before it fires.
   if (!isPremium) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
         <View style={[styles.header, { borderBottomColor: c.line }]}>
           <Pressable onPress={() => nav.goBack()} hitSlop={8}>
             <ChevronLeft size={theme.iconSize.l} color={c.text} />
@@ -97,7 +97,7 @@ export function PremiumGiftScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: c.line }]}>
         <Pressable onPress={() => nav.goBack()} hitSlop={8}>
           <ChevronLeft size={theme.iconSize.l} color={c.text} />

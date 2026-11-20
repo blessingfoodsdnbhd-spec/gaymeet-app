@@ -182,7 +182,7 @@ export function UserDetailScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['bottom', 'left', 'right']}>
       {/* Floating back button — always available, incl. while loading. */}
       <Pressable
         onPress={() => nav.goBack()}

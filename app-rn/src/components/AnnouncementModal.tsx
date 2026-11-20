@@ -122,7 +122,7 @@ export function AnnouncementModal({
     <Modal visible animationType="fade" transparent statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.modalRoot}>
         <Pressable
-          style={[StyleSheet.absoluteFillObject, styles.backdrop]}
+          style={[StyleSheet.absoluteFill, styles.backdrop]}
           onPress={closeEnabled ? onClose : undefined}
         >
           {/* Stop backdrop taps from closing while interacting with the carousel. */}

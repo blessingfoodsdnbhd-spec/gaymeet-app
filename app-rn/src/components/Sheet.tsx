@@ -4,7 +4,6 @@ import {
   Gesture,
   GestureDetector,
   GestureHandlerRootView,
-  type PanGesture,
 } from 'react-native-gesture-handler';
 import Animated, {
   useSharedValue,
@@ -29,7 +28,7 @@ interface Props {
    * pull-down area (e.g. AboutUserSheet's photo header) wrap that area in
    * `<GestureDetector gesture={dragArea}>`. Plain-node callers are unaffected.
    */
-  children: React.ReactNode | ((dragArea: PanGesture) => React.ReactNode);
+  children: React.ReactNode | ((dragArea: ReturnType<typeof Gesture.Pan>) => React.ReactNode);
   maxHeight?: number | `${number}%`;
   /**
    * Rendered as the topmost sibling INSIDE this Sheet's own Modal —

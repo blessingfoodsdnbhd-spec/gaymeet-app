@@ -85,7 +85,7 @@ export function Button({
           locations={[...brandGradient.locations] as [number, number, ...number[]]}
           start={brandGradient.start}
           end={brandGradient.end}
-          style={[StyleSheet.absoluteFillObject, { borderRadius: theme.radius.m }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: theme.radius.m }]}
         />
         <Content
           loading={loading}

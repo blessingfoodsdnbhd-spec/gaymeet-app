@@ -85,7 +85,7 @@ export function VerificationScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'left', 'right']}>
       {Header}
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         {statusQ.isLoading ? (

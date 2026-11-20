@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView, Share, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, Share, ActivityIndicator, StyleSheet, type HostInstance} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Copy, Share2, Gift, Ticket } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -26,7 +26,7 @@ export function InviteFriendsScreen() {
   const nav = useNavigation<Nav>();
   const me = useAuth((s) => s.user);
   const toast = useToast();
-  const cardRef = React.useRef<View>(null);
+  const cardRef = React.useRef<HostInstance>(null);
 
   const codeQ = useQuery({ queryKey: ['invite', 'code'], queryFn: getMyInviteCode, staleTime: 60_000 });
   const statsQ = useQuery({ queryKey: ['invite', 'stats'], queryFn: getInviteStats, staleTime: 30_000 });
@@ -50,7 +50,7 @@ export function InviteFriendsScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: theme.colors.line }]}>
         <Pressable onPress={() => nav.goBack()} hitSlop={8} style={{ marginRight: 10 }}>
           <ChevronLeft size={26} color={theme.colors.text} />

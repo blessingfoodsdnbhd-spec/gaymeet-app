@@ -12,7 +12,21 @@ import {
   Linking,
 } from 'react-native';
 import { useSafeAreaInsets, initialWindowMetrics } from 'react-native-safe-area-context';
-import { WebView } from 'react-native-webview';
+import {
+  WebView as WebViewUntyped,
+  type WebViewProps,
+  type WebViewMessageEvent,
+} from 'react-native-webview';
+
+// react-native-webview 14.0.1 ships an index.d.ts that still declares WebView
+// as a class, while its runtime (index.js -> lib/WebView) is a function
+// component. Under React 19's stricter class typing that stale declaration
+// collapses the props to `never`, so every prop below errors. Bind to the
+// runtime shape instead; injectJavaScript is the only method we call.
+type WebViewHandle = { injectJavaScript: (script: string) => void };
+const WebView = WebViewUntyped as unknown as React.ForwardRefExoticComponent<
+  WebViewProps & React.RefAttributes<WebViewHandle>
+>;
 import * as Location from 'expo-location';
 import { ChevronLeft, Search, Crown, LocateFixed } from 'lucide-react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -69,7 +83,7 @@ export function MapPickerScreen() {
   const user = useAuth((s) => s.user);
   const setUser = useAuth((s) => s.setUser);
   const queryClient = useQueryClient();
-  const webRef = useRef<WebView>(null);
+  const webRef = useRef<WebViewHandle>(null);
 
   // After the virtual location changes, the Discover/Nearby results are computed
   // server-side from the new origin (resolveOrigin) — but the nearby query key
@@ -398,7 +412,7 @@ ${
           // iOS WKWebView, leaving a dead grey map).
           source={{ html, baseUrl: 'https://unpkg.com/' }}
           style={{ flex: 1 }}
-          onMessage={(e) => {
+          onMessage={(e: WebViewMessageEvent) => {
             try {
               const { lat, lng, name } = JSON.parse(e.nativeEvent.data);
               if (typeof lat === 'number' && typeof lng === 'number') {

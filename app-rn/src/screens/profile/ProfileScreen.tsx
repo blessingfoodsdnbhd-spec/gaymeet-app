@@ -164,7 +164,7 @@ export function ProfileScreen() {
     (fallbackBuild != null ? String(fallbackBuild) : '—');
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <TopBar
         title={t('tabs.profile')}
         right={
@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
   // "+N" badge on the last tile when there are more than 6 photos — tapping it
   // opens the fullscreen gallery where the rest are reachable by swiping.
   moreOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.45)',

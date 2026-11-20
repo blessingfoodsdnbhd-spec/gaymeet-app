@@ -83,7 +83,7 @@ export function MomentsScreen() {
   });
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <TopBar title={t('tabs.moments')} />
 
       <ScrollView
@@ -173,7 +173,7 @@ export function MomentsScreen() {
             />
           )}
           refreshing={feedQ.isFetching && !feedQ.isLoading}
-          onRefresh={() => feedQ.refetch()}
+          onRefresh={() => { feedQ.refetch(); }}
           // Clear the bottom-right Create FAB so it never covers the last moment.
           contentContainerStyle={{ paddingBottom: 96 }}
           // flex:1 confines the list to the space left after TopBar +

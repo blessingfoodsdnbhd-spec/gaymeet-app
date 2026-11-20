@@ -67,7 +67,7 @@ export function VotesTabScreen() {
     f === 'mine' ? t('votes.mine') : t(`votes.status.${f}`);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <TopBar title={t('tabs.vote')} />
 
       <View style={{ gap: 8, paddingBottom: 4 }}>
@@ -100,7 +100,7 @@ export function VotesTabScreen() {
           contentContainerStyle={{ paddingTop: 8, paddingBottom: 96, gap: 8 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} tintColor={theme.colors.primary} />
+            <RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} tintColor={theme.colors.primary} />
           }
           renderItem={({ item }) => (
             <VoteEventCard event={item} onPress={() => nav.navigate('VoteDetail', { eventId: item.id })} />

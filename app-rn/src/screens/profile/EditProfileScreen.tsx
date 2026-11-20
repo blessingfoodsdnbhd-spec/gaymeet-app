@@ -8,8 +8,7 @@ import {
   StyleSheet,
   Platform,
   Alert,
-  ActivityIndicator,
-} from 'react-native';
+  ActivityIndicator, type TextInputInstance} from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -118,7 +117,7 @@ export function EditProfileScreen() {
   // name was tappable). Focus state highlights the underline + pencil; the ref
   // lets the pencil icon focus the input.
   const [nameFocused, setNameFocused] = useState(false);
-  const nameInputRef = useRef<TextInput>(null);
+  const nameInputRef = useRef<TextInputInstance>(null);
   const [bio, setBio] = useState(user?.bio ?? '');
   // Date of birth drives age + zodiac. Edited as a YYYY-MM-DD string; the
   // backend stores it and denormalizes the computed age.
@@ -664,7 +663,7 @@ export function EditProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       {/* Edit header — back arrow + title + Done (fields auto-save, so Done
           just pops back to the 我 tab which re-reads the updated user). */}
       <View style={styles.editHeader}>

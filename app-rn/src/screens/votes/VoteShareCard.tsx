@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   wordmark: { fontFamily: 'Fraunces', fontStyle: 'italic', fontSize: 28, color: '#E25CAE' },
   wordmarkZh: { fontSize: 13, letterSpacing: 4, color: '#9A8DA6', fontWeight: '500' },
   coverWrap: { width: '100%', height: 176, backgroundColor: '#F0EAF2', justifyContent: 'flex-end' },
-  cover: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  cover: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   coverFallback: { backgroundColor: '#EADFF0' },
   coverScrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '70%' },
   categoryBadge: {

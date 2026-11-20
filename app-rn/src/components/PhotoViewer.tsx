@@ -1,13 +1,13 @@
 import React from 'react';
 import {
   BackHandler,
-  Dimensions,
   FlatList,
   Pressable,
   StatusBar,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
@@ -194,7 +194,11 @@ function ZoomablePage({
  * without this, gestures would be dead when the viewer is shown inside a Modal.
  */
 export function PhotoViewer({ open, photos, initialIndex = 0, onClose, onIndexChange, chrome = true }: Props) {
-  const { width, height } = Dimensions.get('window');
+  // useWindowDimensions (not Dimensions.get) so the viewer re-lays-out when the
+  // window resizes — on a folding iPhone the unfold changes width mid-session,
+  // and a stale width desyncs getItemLayout from the real page size, which
+  // leaves every photo offset and paging stuck between images.
+  const { width, height } = useWindowDimensions();
   const flatRef = React.useRef<FlatList<string>>(null);
   const [currentIndex, setCurrentIndex] = React.useState(initialIndex);
   const [zoomed, setZoomed] = React.useState(false);

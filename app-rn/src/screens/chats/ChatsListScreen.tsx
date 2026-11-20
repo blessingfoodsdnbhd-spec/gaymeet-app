@@ -12,7 +12,9 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Swipeable } from 'react-native-gesture-handler';
+import Swipeable, {
+  type SwipeableMethods,
+} from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { Search, Flame, Pin, PinOff, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -227,7 +229,7 @@ export function ChatsListScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top', 'left', 'right']}>
       <TopBar title={t('tabs.chats')} />
 
       <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
@@ -286,7 +288,7 @@ export function ChatsListScreen() {
           refreshControl={
             <RefreshControl
               refreshing={threadsQ.isRefetching && !threadsQ.isLoading}
-              onRefresh={() => threadsQ.refetch()}
+              onRefresh={() => { threadsQ.refetch(); }}
               tintColor={theme.colors.primary}
               colors={[theme.colors.primary]}
             />
@@ -294,7 +296,7 @@ export function ChatsListScreen() {
           ListHeaderComponent={
             newMatches.length > 0 ? (
               <NewMatchesStrip threads={newMatches} onTap={(th) => openThread(th)} />
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => (
             <SwipeableThreadRow
@@ -438,7 +440,7 @@ function SwipeableThreadRow({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const ref = useRef<Swipeable>(null);
+  const ref = useRef<SwipeableMethods>(null);
   const close = () => ref.current?.close();
 
   return (

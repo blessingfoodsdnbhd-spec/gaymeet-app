@@ -164,7 +164,7 @@ export function TopicPersonaList({
       refreshControl={
         <RefreshControl
           refreshing={q.isRefetching && !q.isFetchingNextPage}
-          onRefresh={() => q.refetch()}
+          onRefresh={() => { q.refetch(); }}
           tintColor={theme.colors.primary}
         />
       }
@@ -186,14 +186,14 @@ export function TopicPersonaList({
               + {t('topics.joinThisTopic')}
             </Text>
           </Pressable>
-        ) : null
+        ) : undefined
       }
       ListFooterComponent={
         q.isFetchingNextPage ? (
           <View style={{ paddingVertical: 16 }}>
             <ActivityIndicator color={theme.colors.primary} />
           </View>
-        ) : null
+        ) : undefined
       }
     />
   );
