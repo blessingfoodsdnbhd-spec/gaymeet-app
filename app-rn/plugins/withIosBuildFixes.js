@@ -1,6 +1,15 @@
 /**
- * Expo config plugin — iOS build fixes for the Expo 53 / RN 0.79 + Nitro (react-native-iap 14)
- * stack. Injected into the generated ios/Podfile's post_install block during prebuild.
+ * Expo config plugin — iOS build fixes for the Nitro stack. Injected into the
+ * generated ios/Podfile's post_install block during prebuild.
+ *
+ * Status on Expo 58 / RN 0.88 (verified against the generated Pods):
+ *   (1) is now a NO-OP — RN 0.88 ships prebuilt React artifacts and there is no
+ *       fmt pod left to patch. The `File.exist?` guard makes it skip silently.
+ *       Kept so the plugin still works if the prebuilt artifacts are ever
+ *       turned off (which brings the source pods, and fmt, back).
+ *   (2) is STILL REQUIRED — RCT-Folly continues to ship without
+ *       folly/folly-config.h, so without these defines NitroModules/jsi/NitroIap
+ *       fail to compile under use_frameworks!:static.
  *
  * Two problems this works around:
  *
@@ -8,7 +17,7 @@
  *    Apple clang. Xcode 26's clang miscompiles that path ("call to consteval function ...
  *    is not a constant expression"). We patch fmt's base.h so the Apple branch disables
  *    consteval (constexpr fallback) — harmless, only drops compile-time format checking.
- *    (Not needed on the EAS sdk-53 image / Xcode 16, but harmless there.)
+ *    (No longer reachable on RN 0.88 — see the status note above.)
  *
  * 2. RCT-Folly ships no generated `folly/folly-config.h`; RN normally relies on the
  *    FOLLY_NO_CONFIG define so `portability/Config.h` skips the include. Under
