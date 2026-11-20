@@ -108,6 +108,7 @@
       "@react-native-firebase/app",
       "@react-native-firebase/messaging",
       "./plugins/withFirebaseMessagingManifestFix.js",
+      "./plugins/withFirebaseAppDelegateFix.js",
       "./plugins/withCustomNotificationSound.js",
       "@react-native-community/datetimepicker",
       [
@@ -208,7 +209,9 @@
       "expo-image",
       "expo-sharing",
       "expo-sqlite",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-audio",
+      "expo-video"
     ],
     "extra": {
       "apiUrl": "https://gaymeet-api.onrender.com",

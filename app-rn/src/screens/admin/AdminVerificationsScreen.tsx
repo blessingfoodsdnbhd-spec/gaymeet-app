@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, FlatList, Pressable, ActivityIndicator, StyleSheet, Alert, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
-import { Video, ResizeMode } from 'expo-av';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import { ChevronLeft, Play, Video as VideoIcon, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
@@ -25,6 +25,14 @@ export function AdminVerificationsScreen() {
   // (the thumbnail was a dead VideoIcon). Tapping it now plays the clip so the
   // reviewer can actually watch the requested pose before approve/reject.
   const [videoUrl, setVideoUrl] = React.useState<string | null>(null);
+
+  // expo-av's <Video> owned its own playback; expo-video splits it into a
+  // player (hook) plus a <VideoView> surface. VideoSource accepts null, so the
+  // closed-modal case needs no special handling.
+  const videoPlayer = useVideoPlayer(videoUrl, (player) => {
+    player.loop = true;
+    player.play();
+  });
 
   const q = useQuery({ queryKey: ['admin', 'verifications'], queryFn: getAdminVerifications });
 
@@ -151,8 +159,8 @@ export function AdminVerificationsScreen() {
       )}
       {photoViewer.node}
 
-      {/* Fullscreen video player for video verifications. expo-av Video with
-          native controls (scrub/pause) so the reviewer can inspect the pose. */}
+      {/* Fullscreen video player for video verifications. Native controls
+          (scrub/pause) so the reviewer can inspect the pose. */}
       <Modal
         visible={!!videoUrl}
         transparent
@@ -162,13 +170,11 @@ export function AdminVerificationsScreen() {
       >
         <View style={styles.videoBackdrop}>
           {videoUrl ? (
-            <Video
-              source={{ uri: videoUrl }}
+            <VideoView
+              player={videoPlayer}
               style={styles.videoPlayer}
-              resizeMode={ResizeMode.CONTAIN}
-              useNativeControls
-              shouldPlay
-              isLooping
+              contentFit="contain"
+              nativeControls
             />
           ) : null}
           <Pressable onPress={() => setVideoUrl(null)} hitSlop={16} style={styles.videoClose}>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, ActivityIndicator } from 'react-native';
 import { Volume2, Pause } from 'lucide-react-native';
-import { Audio } from 'expo-av';
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useTheme } from '../theme/ThemeProvider';
 import { takeVoice, ensureAudioMode, prefetchVoice } from '../utils/voiceCache';
 
@@ -34,7 +34,10 @@ export function VoicePlayButton({
   onPlayingChange?: (playing: boolean) => void;
 }) {
   const theme = useTheme();
-  const soundRef = React.useRef<Audio.Sound | null>(null);
+  const soundRef = React.useRef<AudioPlayer | null>(null);
+  // addListener returns a subscription; detaching needs the handle, where
+  // expo-av let us pass null to setOnPlaybackStatusUpdate.
+  const statusSubRef = React.useRef<{ remove: () => void } | null>(null);
   // Guards a second play() from racing in while the first is still loading
   // (rapid double-tap / re-entry) — that's what produced stacked playback.
   const loadingRef = React.useRef(false);
@@ -57,10 +60,10 @@ export function VoicePlayButton({
   }, []);
 
   /**
-   * Reset the UI *synchronously*, then unload in the background.
+   * Reset the UI *synchronously*, then release in the background.
    *
-   * `unloadAsync()` used to be awaited before flipping `playing` back to
-   * false. When the native call hung (a Sound wedged mid-prepare on Android)
+   * The unload used to be awaited before flipping `playing` back to
+   * false. When the native call hung (a player wedged mid-prepare on Android)
    * the button was stuck showing ⏸ forever and every further tap re-entered
    * the same hanging await — the "pause doesn't respond" half of the bug.
    * Nothing here needs the unload to have completed, so don't wait for it.
@@ -73,9 +76,10 @@ export function VoicePlayButton({
     loadingRef.current = false;
     setLoading(false);
     set(false);
+    statusSubRef.current?.remove();
+    statusSubRef.current = null;
     if (s) {
-      s.setOnPlaybackStatusUpdate(null);
-      s.unloadAsync().catch(() => {});
+      try { s.remove(); } catch { /* already released */ }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clearWatchdog]);
@@ -97,14 +101,13 @@ export function VoicePlayButton({
    * sound that has stopped without finishing, now resets the button instead of
    * leaving it stuck in the playing state.
    */
-  const attachStatus = React.useCallback((sound: Audio.Sound) => {
-    sound.setOnPlaybackStatusUpdate((s) => {
-      if (!s.isLoaded) {
-        if ((s as any).error) stop();
-        return;
-      }
+  const attachStatus = React.useCallback((sound: AudioPlayer) => {
+    statusSubRef.current?.remove();
+    statusSubRef.current = sound.addListener('playbackStatusUpdate', (s) => {
+      if (!s.isLoaded) return;
       if (s.didJustFinish) { stop(); return; }
-      if (s.isPlaying) { clearWatchdog(); set(true); }
+      // expo-audio calls it `playing`; expo-av called it `isPlaying`.
+      if (s.playing) { clearWatchdog(); set(true); }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stop, clearWatchdog]);
@@ -124,46 +127,43 @@ export function VoicePlayButton({
       await ensureAudioMode();
       // Fast path: a preloaded sound (prefetched while the card was visible)
       // is already decoded — just replay it. Saves the 3–4s download+decode.
-      // Only trust it if it's *still* loaded; a Sound that was unloaded out
+      // Only trust it if it's *still* loaded; a player released out
       // from under us replays into silence.
       const pre = takeVoice(url);
-      let sound: Audio.Sound | null = null;
+      let sound: AudioPlayer | null = null;
       if (pre) {
-        // Race the probe: a Sound wedged in the native layer can leave
-        // getStatusAsync() pending forever, which would strand the tap. If it
-        // doesn't answer promptly, treat the preload as unusable and refetch.
-        const st = await Promise.race([
-          pre.getStatusAsync().catch(() => null),
-          new Promise<null>((res) => setTimeout(() => res(null), 800)),
-        ]);
-        if (st?.isLoaded) {
+        // `isLoaded` is a plain property now, not a promise, so the old 800ms
+        // race against a getStatusAsync() that might never settle is gone —
+        // there is nothing left to hang on. Reading it can still throw if the
+        // player was released out from under us, which counts as unusable.
+        let ready = false;
+        try { ready = pre.isLoaded; } catch { ready = false; }
+        if (ready) {
           sound = pre;
           soundRef.current = sound;
           attachStatus(sound);
           armWatchdog(6000);
-          // Preloaded Sounds were created without an explicit tick interval, so
-          // they'd default to 500ms — too slow to flip the icon. Tighten it and
-          // also trust the status returned by replay/play so the ⏸ is immediate.
-          sound.setProgressUpdateIntervalAsync(50).catch(() => {});
-          const st2 = await sound.replayAsync().catch(() => sound!.playAsync());
-          if (st2?.isLoaded && st2.isPlaying) { clearWatchdog(); set(true); }
+          // Preloaded players already tick at 50ms (set in voiceCache, where
+          // they are constructed — updateInterval has no setter).
+          sound.seekTo(0).catch(() => {});
+          sound.play();
+          if (sound.playing) { clearWatchdog(); set(true); }
           return;
         }
-        pre.unloadAsync().catch(() => {}); // stale — fall through and refetch
+        try { pre.remove(); } catch { /* ignore */ } // stale — refetch below
       }
       // Slow path: not preloaded (e.g. opened from the grid). shouldPlay:true
       // starts on load — one bridge round-trip instead of load-then-play. Show
       // a spinner while it downloads so the tap doesn't look dead.
       setLoading(true);
-      const r = await Audio.Sound.createAsync(
-        { uri: url },
-        { shouldPlay: true, progressUpdateIntervalMillis: 50 },
-      );
-      sound = r.sound;
+      // createAudioPlayer does not auto-play, so unlike expo-av's
+      // shouldPlay:true this is create-then-play.
+      sound = createAudioPlayer({ uri: url }, { updateInterval: 50 });
       soundRef.current = sound;
       attachStatus(sound);
       armWatchdog(6000);
-      if (r.status?.isLoaded && r.status.isPlaying) { clearWatchdog(); set(true); }
+      sound.play();
+      if (sound.playing) { clearWatchdog(); set(true); }
     } catch {
       stop();
     } finally {
@@ -174,7 +174,7 @@ export function VoicePlayButton({
   }, [url, stop, attachStatus, armWatchdog, clearWatchdog]);
 
   // Auto-play once on mount when requested; otherwise warm the cache when
-  // `preload` is set so the first tap replays an already-decoded Sound. The
+  // `preload` is set so the first tap replays an already-decoded player. The
   // FlatList only mounts bubbles near the viewport, so this preloads just the
   // visible voice messages rather than the whole chat history.
   React.useEffect(() => {

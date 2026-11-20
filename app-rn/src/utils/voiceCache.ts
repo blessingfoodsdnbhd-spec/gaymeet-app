@@ -1,13 +1,13 @@
-import { Audio } from 'expo-av';
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 
 /**
- * Small LRU of pre-loaded voice-intro Sounds so auto-play in AboutUserSheet is
+ * Small LRU of pre-loaded voice-intro players so auto-play in AboutUserSheet is
  * instant instead of a 3–4s download+decode. We preload (shouldPlay:false) the
  * intros of the top cards in the Nearby deck; when the sheet opens, the player
- * "takes" the ready Sound and replays it immediately.
+ * "takes" the ready player and replays it immediately.
  *
- * Ownership: a preloaded Sound stays in the cache until either evicted (then we
- * unload it) or taken by the player (then the player owns + unloads it).
+ * Ownership: a preloaded player stays in the cache until either evicted (then we
+ * release it) or taken by the caller (then the caller owns + releases it).
  */
 
 // Voice intros are tiny — caching more keeps far more taps instant. Bumped
@@ -15,7 +15,7 @@ import { Audio } from 'expo-av';
 // stays preloaded.
 const MAX = 20;
 // Insertion order = LRU order. Value null = "reserved / still loading".
-const cache = new Map<string, Audio.Sound | null>();
+const cache = new Map<string, AudioPlayer | null>();
 
 let audioModeReady = false;
 /**
@@ -32,12 +32,17 @@ let audioModeReady = false;
 export async function ensureAudioMode() {
   if (audioModeReady) return;
   audioModeReady = true;
-  await Audio.setAudioModeAsync({
-    playsInSilentModeIOS: true,
-    allowsRecordingIOS: false,
-    staysActiveInBackground: false,
-    shouldDuckAndroid: true,
-    playThroughEarpieceAndroid: false,
+  // expo-audio renamed every key: playsInSilentModeIOS -> playsInSilentMode,
+  // allowsRecordingIOS -> allowsRecording, staysActiveInBackground ->
+  // shouldPlayInBackground, playThroughEarpieceAndroid ->
+  // shouldRouteThroughEarpiece, and shouldDuckAndroid folded into
+  // interruptionMode: 'duckOthers'.
+  await setAudioModeAsync({
+    playsInSilentMode: true,
+    allowsRecording: false,
+    shouldPlayInBackground: false,
+    interruptionMode: 'duckOthers',
+    shouldRouteThroughEarpiece: false,
   }).catch(() => {
     // Failed to apply — un-latch so the next play retries rather than
     // permanently running on whatever session the recorder left behind.
@@ -46,7 +51,7 @@ export async function ensureAudioMode() {
 }
 
 /**
- * Re-arm `ensureAudioMode()`. Call after any `Audio.Recording` session ends:
+ * Re-arm `ensureAudioMode()`. Call after any recording session ends:
  * recording rewrites the shared audio session, and without this the latch
  * meant playback never restored loudspeaker routing for the rest of the
  * app's lifetime.
@@ -67,7 +72,7 @@ function evict() {
     if (oldest == null) break;
     const s = cache.get(oldest);
     cache.delete(oldest);
-    s?.unloadAsync?.().catch(() => {});
+    try { s?.remove(); } catch { /* already released */ }
   }
 }
 
@@ -77,13 +82,19 @@ export async function prefetchVoice(url?: string | null) {
   cache.set(url, null); // reserve slot to dedupe concurrent loads
   try {
     await ensureAudioMode();
-    const { sound } = await Audio.Sound.createAsync({ uri: url }, { shouldPlay: false });
+    // createAudioPlayer (not useAudioPlayer) because this module is plain
+    // TS, not a component — the player it returns is ours to release.
+    // It does not auto-play; playback starts only on an explicit .play().
+    // updateInterval is constructor-only (no setter on AudioPlayer), and the
+    // default 500ms is too slow to flip the play/pause icon promptly, so the
+    // tick has to be set here rather than by whoever takes the player.
+    const sound = createAudioPlayer({ uri: url }, { updateInterval: 50 });
     // If our reservation is gone (evicted/cleared mid-load), drop the sound.
     if (cache.get(url) === null) {
       cache.set(url, sound);
       evict();
     } else {
-      sound.unloadAsync().catch(() => {});
+      try { sound.remove(); } catch { /* ignore */ }
     }
   } catch {
     if (cache.get(url) === null) cache.delete(url);
@@ -102,8 +113,8 @@ export function prefetchMany(urls: Array<string | null | undefined>) {
   }
 }
 
-/** Take ownership of a ready preloaded Sound, or null if not preloaded yet. */
-export function takeVoice(url?: string | null): Audio.Sound | null {
+/** Take ownership of a ready preloaded player, or null if not preloaded yet. */
+export function takeVoice(url?: string | null): AudioPlayer | null {
   if (!url) return null;
   const s = cache.get(url);
   if (s) {
@@ -113,13 +124,13 @@ export function takeVoice(url?: string | null): Audio.Sound | null {
   return null; // null reservation (loading) or absent
 }
 
-/** Unload everything (call when the Nearby deck unmounts). */
+/** Release everything (call when the Nearby deck unmounts). */
 export async function clearVoiceCache() {
   const sounds = [...cache.values()];
   cache.clear();
   for (const s of sounds) {
     try {
-      await s?.unloadAsync?.();
+      s?.remove();
     } catch {
       /* ignore */
     }

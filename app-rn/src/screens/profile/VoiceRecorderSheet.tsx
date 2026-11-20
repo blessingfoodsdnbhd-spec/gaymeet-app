@@ -2,7 +2,14 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { Mic, Play, Square, RotateCcw } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Audio } from 'expo-av';
+import {
+  useAudioRecorder,
+  createAudioPlayer,
+  RecordingPresets,
+  setAudioModeAsync,
+  requestRecordingPermissionsAsync,
+  type AudioPlayer,
+} from 'expo-audio';
 
 import { Sheet } from '../../components/Sheet';
 import { Button } from '../../components/Button';
@@ -38,8 +45,17 @@ export function VoiceRecorderSheet({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const recRef = React.useRef<Audio.Recording | null>(null);
-  const soundRef = React.useRef<Audio.Sound | null>(null);
+  // expo-audio builds the recorder from a hook (one instance reused across
+  // takes) rather than `new Audio.Recording()` per take. `recordingRef` is the
+  // double-stop guard the old `recRef = null` assignment used to provide.
+  const recorder = useAudioRecorder({
+    ...RecordingPresets.HIGH_QUALITY,
+    isMeteringEnabled: true,
+  });
+  const recordingRef = React.useRef(false);
+  const tickRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+  const soundRef = React.useRef<AudioPlayer | null>(null);
+  const statusSubRef = React.useRef<{ remove: () => void } | null>(null);
   const [phase, setPhase] = React.useState<Phase>('idle');
   const [elapsed, setElapsed] = React.useState(0);
   const [levels, setLevels] = React.useState<number[]>(Array(BARS).fill(0.1));
@@ -55,15 +71,23 @@ export function VoiceRecorderSheet({
     setPlaying(false);
   }, []);
 
+  const stopTicking = React.useCallback(() => {
+    if (tickRef.current) { clearInterval(tickRef.current); tickRef.current = null; }
+  }, []);
+
   const cleanup = React.useCallback(async () => {
+    stopTicking();
     try {
-      if (recRef.current) { await recRef.current.stopAndUnloadAsync(); recRef.current = null; }
+      if (recordingRef.current) { recordingRef.current = false; await recorder.stop(); }
     } catch {}
     try {
-      if (soundRef.current) { await soundRef.current.unloadAsync(); soundRef.current = null; }
+      statusSubRef.current?.remove();
+      statusSubRef.current = null;
+      soundRef.current?.remove();
+      soundRef.current = null;
     } catch {}
     await releasePlaybackAudio();
-  }, []);
+  }, [recorder, stopTicking]);
 
   // Reset + tear down whenever the sheet closes.
   React.useEffect(() => {
@@ -72,37 +96,39 @@ export function VoiceRecorderSheet({
   }, [open, cleanup, reset]);
 
   const stopRecording = React.useCallback(async () => {
-    const rec = recRef.current;
-    if (!rec) return;
-    recRef.current = null; // guard against double stop (auto + manual)
-    try { await rec.stopAndUnloadAsync(); } catch {}
+    if (!recordingRef.current) return; // guard against double stop (auto + manual)
+    recordingRef.current = false;
+    stopTicking();
+    try { await recorder.stop(); } catch {}
     await releasePlaybackAudio();
-    setUri(rec.getURI() ?? null);
+    setUri(recorder.uri ?? null);
     setPhase('recorded');
-  }, []);
+  }, [recorder, stopTicking]);
 
   const startRecording = async () => {
     try {
-      const perm = await Audio.requestPermissionsAsync();
+      const perm = await requestRecordingPermissionsAsync();
       if (!perm.granted) {
         Alert.alert(t('profile.voiceIntro.micPermTitle'), t('profile.voiceIntro.micPermBody'));
         return;
       }
-      await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
-      const rec = new Audio.Recording();
-      await rec.prepareToRecordAsync({
-        ...Audio.RecordingOptionsPresets.HIGH_QUALITY,
-        isMeteringEnabled: true,
-      });
-      rec.setProgressUpdateInterval(90);
-      rec.setOnRecordingStatusUpdate((s) => {
-        if (!s.isRecording) return;
-        setElapsed(s.durationMillis || 0);
-        setLevels((prev) => [...prev.slice(1), meterToLevel((s as any).metering)]);
-        if ((s.durationMillis || 0) >= MAX_MS) stopRecording();
-      });
-      await rec.startAsync();
-      recRef.current = rec;
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+      recordingRef.current = true;
+      // useAudioRecorder's status listener reports only finish/error — duration
+      // and metering live on getStatus(), so the waveform polls at the same
+      // 90ms cadence setProgressUpdateInterval(90) used to drive.
+      stopTicking();
+      tickRef.current = setInterval(() => {
+        let st;
+        try { st = recorder.getStatus(); } catch { return; }
+        if (!st?.isRecording) return;
+        const ms = st.durationMillis || 0;
+        setElapsed(ms);
+        setLevels((prev) => [...prev.slice(1), meterToLevel(st.metering)]);
+        if (ms >= MAX_MS) stopRecording();
+      }, 90);
       setPhase('recording');
       setElapsed(0);
     } catch (e: any) {
@@ -114,16 +140,22 @@ export function VoiceRecorderSheet({
   const playPreview = async () => {
     if (!uri || playing) return;
     try {
-      const { sound } = await Audio.Sound.createAsync({ uri }, { shouldPlay: true });
+      // createAudioPlayer does not auto-play; expo-av's shouldPlay:true became
+      // an explicit .play().
+      const sound = createAudioPlayer({ uri });
       soundRef.current = sound;
       setPlaying(true);
-      sound.setOnPlaybackStatusUpdate((s) => {
-        if (s.isLoaded && s.didJustFinish) {
-          sound.unloadAsync().catch(() => {});
+      statusSubRef.current?.remove();
+      statusSubRef.current = sound.addListener('playbackStatusUpdate', (st) => {
+        if (st.isLoaded && st.didJustFinish) {
+          statusSubRef.current?.remove();
+          statusSubRef.current = null;
+          try { sound.remove(); } catch { /* ignore */ }
           soundRef.current = null;
           setPlaying(false);
         }
       });
+      sound.play();
     } catch {
       setPlaying(false);
     }
