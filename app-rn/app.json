@@ -10,7 +10,7 @@
     "ios": {
       "bundleIdentifier": "com.meetupnearby.app",
       "supportsTablet": false,
-      "buildNumber": "144",
+      "buildNumber": "145",
       "googleServicesFile": "./GoogleService-Info.plist",
       "associatedDomains": [
         "applinks:meyou.uk",
@@ -29,7 +29,7 @@
     },
     "android": {
       "package": "com.meetupnearby.app",
-      "versionCode": 144,
+      "versionCode": 145,
       "softwareKeyboardLayoutMode": "resize",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
@@ -204,7 +204,13 @@
       "expo-sharing",
       "expo-sqlite",
       "expo-status-bar",
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ],
       "expo-video",
       [
         "expo-splash-screen",
