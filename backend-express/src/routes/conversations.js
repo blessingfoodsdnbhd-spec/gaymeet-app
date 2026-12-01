@@ -43,16 +43,6 @@ function haversineMeters(a, b) {
   return 2 * R * Math.asin(Math.sqrt(s));
 }
 
-// Meyou 密友 v2 — only monetisation is the Premium subscription:
-//   monthly: RM 39.90
-//   annual : RM 399.00 (~2 months free)
-// Opening a dm with a non-matched user (an "intro") requires an active
-// subscription. Already-matched conversations are always free.
-const PREMIUM_PRICING = {
-  monthly: { price: 39.9, currency: 'MYR', period: 'month' },
-  annual:  { price: 399.9, currency: 'MYR', period: 'year'  },
-};
-
 // ── GET /api/conversations ─────────────────────────────────────────────────────
 // List all conversations (mutual matches + dm-opened), formatted for MatchModel.fromJson
 router.get('/', auth, async (req, res, next) => {
@@ -158,14 +148,26 @@ router.get('/', auth, async (req, res, next) => {
 });
 
 // ── POST /api/conversations/open/:userId ───────────────────────────────────────
-// Find existing conversation or create one. Opening a dm with someone you
-// haven't matched yet charges FIRST_MESSAGE_COST coins from User.coins;
-// already-matched users open for free.
+// Find an existing conversation or create one. Free for everyone, matched or
+// not — starting a chat is the core of the product, and gating it behind
+// Premium was driving users off before they ever sent a message.
+//
+// History: this used to charge 10 coins, then (despite the stale comment that
+// stayed behind) hard-required an active subscription and answered 402
+// `premium_required`. Both are gone. Premium keeps its other perks — read
+// receipts, edit/delete, boost, who-liked-me, unlimited distance, hidden
+// presence — none of which stop a free user from talking to someone.
+//
+// No quota and no rate limit on this route, by product decision. The brakes
+// that remain are mutual blocks (enforced here), `chatBanned` and the scam
+// scanner (enforced on send), and user reports. If stranger-dm spam shows up,
+// the cheapest fix is to mount the `strictLimiter` that already exists in
+// middleware/rateLimiter.js but is currently wired to nothing.
 //
 // Returns:
-//   200 { matchId, coinsCharged: 0 }     — existing match / chat
-//   201 { matchId, coinsCharged: 10 }    — newly opened dm, coins deducted
-//   402 { error, required, balance }     — insufficient coins
+//   200 { matchId, premium: false }  — existing match / chat
+//   201 { matchId, premium: false }  — newly opened dm
+//   403 { code: 'BLOCKED' }          — mutual block
 router.post('/open/:userId', auth, async (req, res, next) => {
   try {
     const senderId = req.user._id.toString();
@@ -192,22 +194,14 @@ router.post('/open/:userId', auth, async (req, res, next) => {
       return ok(res, { matchId: existing._id.toString(), premium: false });
     }
 
-    // New intro dm requires an active Premium subscription.
-    if (!isPremiumActive(req.user)) {
-      return res.status(402).json({
-        error: '需要 Premium 会员',
-        reason: 'premium_required',
-        pricing: PREMIUM_PRICING,
-      });
-    }
-
+    // New intro dm — open to everyone, no subscription required.
     const match = await Match.create({
       users: [senderId, targetUserId],
       source: 'dm',
     });
     return ok(
       res,
-      { matchId: match._id.toString(), premium: true },
+      { matchId: match._id.toString(), premium: false },
       201,
     );
   } catch (e) {
