@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, Crown, Eye, MoreHorizontal, Send, ShieldAlert, X } from 'lucide-react-native';
+import { ChevronLeft, Eye, MoreHorizontal, Send, ShieldAlert, X } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -66,7 +66,6 @@ export function UserDetailScreen() {
   const route = useRoute<Rt>();
   const queryClient = useQueryClient();
   const me = useAuth((s) => s.user);
-  const isPremium = !!(me as any)?.isPremium;
   const { userId, previewMode = false } = route.params;
   const photoViewer = usePhotoViewer();
   const { width: screenW, height: screenH } = useWindowDimensions();
@@ -155,14 +154,11 @@ export function UserDetailScreen() {
     requestMut.mutate();
   };
 
-  // "Send a message" CTA. Premium → openConversation (free if already
-  // matched, else creates a DM). Non-premium → paywall. Mirrors
-  // DiscoverScreen.openIntroChat behaviour for 402 fallbacks.
+  // "Send a message" CTA. Open to everyone — opening a conversation is free
+  // for matched and unmatched users alike (the server dropped its
+  // `premium_required` gate). The 402 branch below is kept only as a defensive
+  // fallback for clients talking to an older backend.
   const onSendMessage = async () => {
-    if (!isPremium) {
-      nav.navigate('Premium');
-      return;
-    }
     try {
       const res = await openConversation(userId);
       queryClient.invalidateQueries({ queryKey: ['chats', 'list'] });
@@ -431,14 +427,6 @@ export function UserDetailScreen() {
               >
                 <Send size={18} color="#FFFFFF" strokeWidth={2} />
                 <Text style={styles.sendCtaText}>{t('userDetail.sendMessage')}</Text>
-                {!isPremium && (
-                  <View style={styles.proBadge}>
-                    <Crown size={11} color="#FFFFFF" strokeWidth={2.2} />
-                    <Text style={styles.proBadgeText}>
-                      {t('userDetail.sendMessagePremiumOnly')}
-                    </Text>
-                  </View>
-                )}
               </LinearGradient>
             )}
           </Pressable>
@@ -523,20 +511,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 0.2,
-  },
-  proBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginLeft: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-    backgroundColor: 'rgba(0,0,0,0.18)',
-  },
-  proBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '600',
   },
 });
